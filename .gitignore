@@ -1,0 +1,29 @@
+# Rahasia, jangan naik ke GitHub
+.streamlit/secrets.toml
+.streamlit/Migrasi-Data-Lama.py
+*.txt
+!requirements.txt
+
+# Lingkungan Python di laptop
+.venv/
+__pycache__/
+*.pyc
+
+# Data keuangan dan hasil ekspor
+*.xlsx
+*.xls
+*.csv
+*.json
+
+# File cadangan dan catatan pribadi
+*.bat
+*.pdf
+*.docx
+App-Py-*
+BUKU-*
+Kode-Terakhir-*
+Pemasukan-Dan-*
+penjelasan kode *
+Rumus-*
+test_keuangan_mysql.py
+*.pem
