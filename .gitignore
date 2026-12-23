@@ -27,3 +27,4 @@ penjelasan kode *
 Rumus-*
 test_keuangan_mysql.py
 *.pem
+!isrgrootx1.pem
