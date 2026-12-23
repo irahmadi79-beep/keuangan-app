@@ -150,7 +150,7 @@ def plot_controllable_3d(controllable_dict, uncontrollable_dict):
         ax.set_title('CONTROLLABLE vs UNCONTROLLABLE 3D'); ax.view_init(elev=20, azim=-60); plt.tight_layout()
         return fig
     except: return None
-st.set_page_config(page_title="Keuangan MySQL - BUDGET 3D", layout="wide")
+st.set_page_config(page_title="Keuangan MySQL - BUDGET 3D", page_icon="koin_emas.webp", layout="wide")
 st.markdown("""
 <style>
 h1 { color: #00BFFF !important; font-size: 32px !important; text-align: center; }
