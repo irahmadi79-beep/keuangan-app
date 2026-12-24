@@ -178,6 +178,7 @@ def play_success_sound(msg="Berhasil tersimpan!"):
     safe = str(msg).replace("✅", "").replace('"', "").replace("'", "").strip() or "Berhasil tersimpan"
     components.html(f"""<script>try{{var u=new SpeechSynthesisUtterance("{safe}");u.lang="id-ID";u.rate=1.0;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}}catch(e){{}}</script>""", height=0)
 def get_conn(): cfg=dict(DB); cfg["ssl"]={"ca": "isrgrootx1.pem"}; return pymysql.connect(**cfg)
+@st.cache_resource 
 def init_tables():
     try:
         conn=get_conn(); cur=conn.cursor()
@@ -205,6 +206,7 @@ def get_nom_list(custom_rows, jenis):
     for x in base+extras:
         if x not in seen: merged.append(x); seen.add(x)
     merged=sorted(merged, key=_nom_key); merged.append("Dll / Lainnya"); return merged
+@st.cache_data(ttl=60)
 def load_mysql():
     try:
         conn=get_conn(); cur=conn.cursor()
@@ -654,7 +656,7 @@ def halaman(tipe):
                             else: cur.execute("INSERT INTO pengeluaran (hari,tanggal,jam,kategori,nominal,keterangan) VALUES (%s,%s,%s,%s,%s,%s)", (hari_fix,tgl,jam,sumber.strip(),final_nom,ket.strip()))
                             if "Dll" in selected_nom and final_nom not in NOMINAL and final_nom.strip()!="": cur.execute("INSERT IGNORE INTO custom_nominal (jenis,nominal) VALUES (%s,%s)", (tipe,final_nom))
                             if sumber_custom_input and sumber_custom_input.strip()!="": cur.execute("INSERT IGNORE INTO custom_sumber (jenis,sumber) VALUES (%s,%s)", (tipe,sumber_custom_input.strip()))
-                            conn.commit(); conn.close()
+                            conn.commit(); conn.close(); load_mysql.clear()
                             st.session_state.just_saved=True; st.session_state.saved_msg=f"✅ {tipe.capitalize()} {final_nom} - {sumber} tersimpan!"; st.session_state.form_key+=1; st.rerun()
                         except Exception as e: st.error(f"MySQL Error: {e}")
     datas_bawah=pem_rows if is_masuk else peng_rows
@@ -773,11 +775,11 @@ def halaman(tipe):
                                 if is_masuk: cur.execute("UPDATE pemasukan SET hari=%s, tanggal=%s, jam=%s, sumber=%s, nominal=%s, keterangan=%s WHERE id=%s", (e_hari,e_tgl,e_jam,e_sumber,e_final,e_ket,sel[0]))
                                 else: cur.execute("UPDATE pengeluaran SET hari=%s, tanggal=%s, jam=%s, kategori=%s, nominal=%s, keterangan=%s WHERE id=%s", (e_hari,e_tgl,e_jam,e_sumber,e_final,e_ket,sel[0]))
                                 if e_sumber_custom and e_sumber_custom.strip()!="": cur.execute("INSERT IGNORE INTO custom_sumber (jenis,sumber) VALUES (%s,%s)", (tipe,e_sumber_custom.strip()))
-                                conn.commit(); conn.close(); st.session_state.edit_lock_id=sel[0]; st.session_state.just_saved=True; st.session_state.saved_msg=f"✅ UPDATE No {idx} ID {sel[0]} - selesai!"; st.rerun()
+                                conn.commit(); conn.close(); st.session_state.edit_lock_id=sel[0]; st.session_state.just_saved=True; st.session_state.saved_msg=f"✅ UPDATE No {idx} ID {sel[0]} - selesai!"; load_mysql.clear(); st.rerun()
                             except Exception as e: st.error(f"Gagal: {e}")
                 with b2:
                     if st.button(f"🗑 HAPUS No {idx} ID {sel[0]}", use_container_width=True, key=f"del_{tipe}_{sel[0]}"):
-                        try: conn=get_conn(); cur=conn.cursor(); cur.execute(f"DELETE FROM {'pemasukan' if is_masuk else 'pengeluaran'} WHERE id=%s", (sel[0],)); conn.commit(); conn.close(); st.session_state.just_saved=True; st.session_state.saved_msg=f"✅ HAPUS No {idx}"; st.rerun()
+                        try: conn=get_conn(); cur=conn.cursor(); cur.execute(f"DELETE FROM {'pemasukan' if is_masuk else 'pengeluaran'} WHERE id=%s", (sel[0],)); conn.commit(); conn.close(); st.session_state.just_saved=True; st.session_state.saved_msg=f"✅ HAPUS No {idx}"; load_mysql.clear(); st.rerun()
                         except Exception as e: st.error(f"Gagal: {e}")
             with b3:
                 if st.button("❌ BATAL", use_container_width=True, key=f"cancel_{tipe}_{sel[0]}"): st.rerun()
