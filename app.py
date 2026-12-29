@@ -334,9 +334,7 @@ if st.session_state.page=="home":
     if st.session_state.just_saved: st.balloons(); st.success(st.session_state.saved_msg); st.toast(st.session_state.saved_msg, icon="🎉"); play_success_sound(st.session_state.saved_msg); st.session_state.just_saved=False
     pem_rows, peng_rows, _, _ = load_mysql()
     st.markdown("<h1 style='text-align:center'>💰 Pemasukan dan Pengeluaran - MySQL + BUDGET 3D</h1>", unsafe_allow_html=True)
-        # === BARU: GAMBAR HOME - DOMPET DIGITAL FULL LEBAR ===
-    st.markdown("""<style> [data-testid="stImage"] img { height: 300px !important; object-fit: cover; width: 100%; } </style>""", unsafe_allow_html=True)
-    st.image("dompet_digital.webp", width="stretch")
+    
     st.success(f"✅ MySQL Connected! - {len(pem_rows)} Pemasukan, {len(peng_rows)} Pengeluaran - BUDGET 3D")
     apply_beda_warna()
     
@@ -575,15 +573,7 @@ if st.session_state.page=="dashboard":
     st.stop()
 def halaman(tipe):
     is_masuk=tipe=="pemasukan"
-        # === GAMBAR PEMASUKAN KANAN / PENGELUARAN KIRI ===
-    if is_masuk:
-        col_kosong, col_gambar = st.columns([3, 1])
-        with col_gambar:
-            st.image("uang_masuk.webp", width="stretch")
-    else:
-        col_gambar, col_kosong = st.columns([1, 3])
-        with col_gambar:
-            st.image("uang_keluar.webp", width="stretch")
+    
     pem_rows, peng_rows, custom_rows, custom_sumber_rows=load_mysql()
     rows=pem_rows if is_masuk else peng_rows
     if st.session_state.just_saved: st.balloons(); st.success(st.session_state.saved_msg+" - Form kosong!"); st.toast(st.session_state.saved_msg, icon="🎉"); play_success_sound(st.session_state.saved_msg); st.session_state.just_saved=False
