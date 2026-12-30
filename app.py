@@ -765,6 +765,7 @@ def halaman(tipe):
                                 if is_masuk: cur.execute("UPDATE pemasukan SET hari=%s, tanggal=%s, jam=%s, sumber=%s, nominal=%s, keterangan=%s WHERE id=%s", (e_hari,e_tgl,e_jam,e_sumber,e_final,e_ket,sel[0]))
                                 else: cur.execute("UPDATE pengeluaran SET hari=%s, tanggal=%s, jam=%s, kategori=%s, nominal=%s, keterangan=%s WHERE id=%s", (e_hari,e_tgl,e_jam,e_sumber,e_final,e_ket,sel[0]))
                                 if e_sumber_custom and e_sumber_custom.strip()!="": cur.execute("INSERT IGNORE INTO custom_sumber (jenis,sumber) VALUES (%s,%s)", (tipe,e_sumber_custom.strip()))
+                                if "Dll" in e_nom_sel and e_final not in NOMINAL and e_final.strip()!="": cur.execute("INSERT IGNORE INTO custom_nominal (jenis,nominal) VALUES (%s,%s)", (tipe,e_final))
                                 conn.commit(); conn.close(); st.session_state.edit_lock_id=sel[0]; st.session_state.just_saved=True; st.session_state.saved_msg=f"✅ UPDATE No {idx} ID {sel[0]} - selesai!"; load_mysql.clear(); st.rerun()
                             except Exception as e: st.error(f"Gagal: {e}")
                 with b2:
